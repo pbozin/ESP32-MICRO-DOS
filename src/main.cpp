@@ -3,6 +3,7 @@
 #include <WiFi.h>
 #include <WiFiClient.h>
 #include <HTTPClient.h>
+#include "NetFS.h"
 
 #if defined(ENABLE_JPEG)
 #include <TJpg_Decoder.h>
@@ -613,6 +614,46 @@ int processIncomingToken(const char* token,
 			 char* outBuf,
 			 int outBufSize);
 
+enum DriveId : uint8_t { DRIVE_C = 0, DRIVE_N = 1 };
+DriveId currentDrive = DRIVE_C;
+bool netFsMounted = false;
+
+fs::FS& getActiveFS(DriveId drv = currentDrive) {
+    if (drv == DRIVE_N && netFsMounted) {
+        return NetFS;
+    }
+#ifdef BOARD_JC3248
+    return SD_MMC;
+#else
+    return SD;
+#endif
+}
+
+fs::FS& resolveDosPath(const char* input, char* outPath, size_t outCap) {
+    DriveId targetDrive = currentDrive;
+    const char* p = input ? input : "";
+
+    // Check for explicit drive prefix like "N:" or "C:"
+    if (*p != '\0' && *(p + 1) == ':') {
+        char d = static_cast<char>(toupper(static_cast<unsigned char>(*p)));
+        if (d == 'N') targetDrive = DRIVE_N;
+        else if (d == 'C') targetDrive = DRIVE_C;
+        p += 2;
+    }
+
+    // Normalize backslashes to forward slashes and ensure leading '/'
+    size_t idx = 0;
+    if (*p != '/' && *p != '\\') {
+        if (idx < outCap - 1) outPath[idx++] = '/';
+    }
+    while (*p != '\0' && idx < outCap - 1) {
+        outPath[idx++] = (*p == '\\') ? '/' : *p;
+        p++;
+    }
+    outPath[idx] = '\0';
+    return getActiveFS(targetDrive);
+}
+
 int host_serialOpen(uint32_t baud, int txPin, int rxPin) {
     int resolved_tx = (txPin == -1) ? SYS_UART_TX : txPin;
     int resolved_rx = (rxPin == -1) ? SYS_UART_RX : rxPin;
@@ -971,7 +1012,7 @@ void setup() {
   Serial.println(F("\n\rTouch the screen!\n\r"));
 #endif
   uint16_t cD[] = { 0, 0, 0, 0, 0 };
-  tft.calibrateTouch(cD, TFT_RED, TFT_BLUE, TFT_WIDTH/20);
+  tft.calibrateTouch(cD, TFT_RED, TFT_BLUE, TFT_WIDTH/40);
 #if defined(SERIAL_DEBUG)
   Serial.print("[ ");
   for (int i=0; i<5; i++) {
@@ -4827,6 +4868,53 @@ void processCommand(const char* rawCmd) {
       return;
     } else {
       terminalPrintln("ERR: SPECIFY BINARY");
+    }
+    return;
+  }
+  if (strcasecmp(cmd, "N:") == 0) {
+    if (!netFsMounted) {
+        terminalPrintln("Network drive N: not mounted.\nUse NETMOUNT <ip> [port]\n");
+    } else {
+        currentDrive = DRIVE_N;
+    }
+    return;
+  }
+  if (strcasecmp(cmd, "C:") == 0) {
+    currentDrive = DRIVE_C;
+    return;
+  }
+  else if (strcasecmp(firstToken, "NETMOUNT") == 0) {
+    if (firstSpace == NULL) {
+      terminalPrintln("Usage: NETMOUNT <host_ip> [port]\n");
+      return;
+    }
+
+    char args[64];
+    strncpy(args, firstSpace + 1, sizeof(args) - 1);
+    args[sizeof(args) - 1] = '\0';
+    trimCString(args);
+
+    if (args[0] == '\0') {
+      terminalPrintln("Usage: NETMOUNT <host_ip> [port]\n");
+      return;
+    }
+
+    uint16_t port = 9000;
+    char* spaceIdx = strchr(args, ' ');
+    if (spaceIdx != NULL) {
+      *spaceIdx = '\0';
+      char* portStr = spaceIdx + 1;
+      trimCString(portStr);
+      if (portStr[0] != '\0') {
+        port = static_cast<uint16_t>(atoi(portStr));
+      }
+    }
+
+    if (mountNetFS(args, port)) {
+      netFsMounted = true;
+      terminalPrintln("Mounted as N:\\\n");
+    } else {
+      terminalPrintln("Failed to connect\n");
     }
     return;
   }
