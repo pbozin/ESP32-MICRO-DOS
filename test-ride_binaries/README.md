@@ -48,6 +48,9 @@ If using the official **Espressif Flash Download Tool**:
 3. Ensure no other rows are checked or active.
 4. Click **Start**.
 
+### ⚡ One-Click Browser Installer
+**[Launch ESP32 MicroDOS Web Flasher](https://pbozin.github.io/ESP32-MICRO-DOS/docs/)** *(Requires Chrome, Edge, or Opera)* 
+
 ---
 
 ## 💾 Post-Flash Setup

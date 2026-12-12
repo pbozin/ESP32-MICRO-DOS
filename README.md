@@ -141,7 +141,10 @@ git clone git@github.com:pbozin/ESP32-MICRO-DOS.git
 cd ESP32-MICRO-DOS
 pio run -e cyd --target upload
 ```
- 
+
+### ⚡ One-Click Browser Installer
+**[Launch ESP32 MicroDOS Web Flasher](https://pbozin.github.io/ESP32-MICRO-DOS/docs/)** *(Requires Chrome, Edge, or Opera)* 
+
 ---
 
 ## 📄 License
