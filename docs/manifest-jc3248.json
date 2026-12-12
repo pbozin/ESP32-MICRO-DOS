@@ -1,0 +1,13 @@
+{
+  "name": "ESP32 MicroDOS (JC3248W535C 3.5\" Capacitive)",
+  "version": "2026-10-26",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        { "path": "../test-ride_binaries/JC3248.firmware.factory.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

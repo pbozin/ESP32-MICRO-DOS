@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ESP32 MicroDOS Web Installer</title>
+  <script type="module" src="https://unpkg.com"></script>
+  <style>
+    body {
+      font-family: monospace;
+      background: #0d1117;
+      color: #c9d1d9;
+      padding: 2rem;
+      max-width: 640px;
+      margin: auto;
+      line-height: 1.5;
+    }
+    h1 { color: #58a6ff; }
+    .board-option {
+      display: block;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      margin: 0.6rem 0;
+      cursor: pointer;
+    }
+    .board-option:hover { border-color: #58a6ff; }
+    .note {
+      margin-top: 1.5rem;
+      padding: 0.75rem 1rem;
+      background: #161b22;
+      border-left: 3px solid #58a6ff;
+      font-size: 0.9rem;
+    }
+    .btn-wrap { margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <h1>ESP32 MicroDOS Web Installer</h1>
+  <p>1. Select your exact hardware variant:</p>
+
+  <label class="board-option">
+    <input type="radio" name="board" value="./manifest-cyd-ili9341.json" checked />
+    <strong>CYD 2.8" Resistive (ILI9341)</strong> — ESP32-WROOM, BL Pin 21
+  </label>
+
+  <label class="board-option">
+    <input type="radio" name="board" value="./manifest-cyd-st7789.json" />
+    <strong>CYD 3.2" Resistive (ST7789)</strong> — ESP32-DOWD, BL Pin 27
+  </label>
+
+  <label class="board-option">
+    <input type="radio" name="board" value="./manifest-cyd-st7796.json" />
+    <strong>CYD 4.0" Resistive (ST7796)</strong> — ESP32-DOWD, BL Pin 27
+  </label>
+
+  <label class="board-option">
+    <input type="radio" name="board" value="./manifest-jc3248.json" />
+    <strong>JC3248W535C 3.5" Capacitive (AXS15231B)</strong> — ESP32-S3, BL Pin 1
+  </label>
+
+  <div class="btn-wrap">
+    <p>2. Plug in your board via USB and click Install (Chrome, Edge, or Opera):</p>
+    <esp-web-install-button id="installer" manifest="./manifest-cyd-ili9341.json"></esp-web-install-button>
+  </div>
+
+  <div class="note">
+    <strong>Post-Flash SD Card Setup:</strong> Copy the files from <code>test-ride_binaries/SDCARD/</code> onto a FAT32-formatted microSD card (plus <code>/WIFI.CFG</code> and <code>/OLLAMA.CFG</code> in the root for AI apps).
+  </div>
+
+  <script>
+    const installer = document.getElementById('installer');
+    document.querySelectorAll('input[name="board"]').forEach((radio) => {
+      radio.addEventListener('change', (e) => {
+        installer.setAttribute('manifest', e.target.value);
+      });
+    });
+  </script>
+</body>
+</html>
+

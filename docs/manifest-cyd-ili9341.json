@@ -1,0 +1,13 @@
+{
+  "name": "ESP32 MicroDOS (CYD 2.8\" ILI9341)",
+  "version": "2026-10-26",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "../test-ride_binaries/CYD_ILI9341.firmware.factory.bin", "offset": 0 }
+      ]
+    }
+  ]
+}
